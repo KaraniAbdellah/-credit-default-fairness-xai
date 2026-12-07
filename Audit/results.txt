@@ -123,3 +123,24 @@ Régression Logistique, et il dégrade l'Equal Opportunity du Random Forest (0.0
 
 
 
+//////////////////// Explicabilite With Shap And LIm
+// Shap:
+1. Importance globale des variables (SHAP)
+Variable dominante (X6 - statut de paiement récent) : C'est de loin le facteur principal
+pour Random Forest et Régression Logistique, avant et après oversampling.
+Réduction des écarts Hommes / Femmes avec l'oversampling : Sur RF, l'écart d'importance
+sur X6 passe de 0.0124 (original) à 0.0069 (oversampling), et sur X7 de 0.0009 à 0.0001.
+ L'oversampling rend donc le poids des variables plus homogène entre les deux genres.
+Sensibilité plus forte sur LR : Les valeurs SHAP de LR sont beaucoup plus élevées
+(ex. X6 autour de 0.46–0.49 contre 0.04–0.08 sur RF), ce qui confirme qu'un modèle linéaire réagit plus fortement aux variations de variables.
+
+2. Explication locale d'un client Homme (LIME)
+Impact de X6 > 0.01 : Ce critère pousse fortement la probabilité de défaut à la hausse sur
+tous les modèles (+0.106 sur RF original, +0.147 sur RF oversampling, +0.194 sur LR original).
+
+Hausse globale après oversampling (RF) : La probabilité prédite pour ce client passe de 0.130 à 0.230,
+car le rééquilibrage renforce la sensibilité aux signaux de risque (X6, X19).
+
+Facteurs compensateurs : Des variables comme X18 > -0.04 (-0.023 puis -0.045 sur RF) ou X8 <= -0.70 tirent la prédiction vers le bas (moins de risque).
+Conclusion courte (pour votre présentation / rapport)
+L'analyse SHAP et LIME confirme que les décisions reposent d'abord sur l'historique récent (X6), et que l'oversampling réduit les écarts d'importance entre hommes et femmes tout en rendant les modèles plus sensibles aux profils à risque.
