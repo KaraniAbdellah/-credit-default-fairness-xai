@@ -1,0 +1,46 @@
+// Model with SEXE
+=== Métriques par groupe (Random Forest) ===
+Hommes -> Acc: 0.7945 | F1: 0.4501 | FPR: 0.0659 | FNR: 0.6488
+Femmes -> Acc: 0.8258 | F1: 0.4592 | FPR: 0.0496 | FNR: 0.6460
+
+=== Métriques d'équité ===
+Demographic Parity Difference : 0.0210
+Demographic Parity Ratio      : 0.8433
+Equal Opportunity Difference  : 0.0028
+Equalized Odds Difference     : 0.0163
+
+=== Métriques par groupe (Regression Logistique) ===
+Hommes -> Acc: 0.7945 | F1: 0.3756 | FPR: 0.0366 | FNR: 0.7419
+Femmes -> Acc: 0.8221 | F1: 0.3491 | FPR: 0.0210 | FNR: 0.7717
+
+=== Métriques d'équité ===
+Demographic Parity Difference : 0.0253
+Demographic Parity Ratio      : 0.7178
+Equal Opportunity Difference  : 0.0298
+Equalized Odds Difference     : 0.0298
+
+
+// Modle without SEXE
+=== Random Forest (SANS X2) ===
+Hommes -> Acc: 0.8001 | F1: 0.4650 | FPR: 0.0622 | FNR: 0.6372
+Femmes -> Acc: 0.8247 | F1: 0.4601 | FPR: 0.0519 | FNR: 0.6425
+DP Diff: 0.0184 | DP Ratio: 0.8626 | EO Diff: 0.0053 | EOdds Diff: 0.0103
+
+=== Régression Logistique (SANS X2) ===
+Hommes -> Acc: 0.7906 | F1: 0.3517 | FPR: 0.0351 | FNR: 0.7628
+Femmes -> Acc: 0.8210 | F1: 0.3564 | FPR: 0.0248 | FNR: 0.7628
+DP Diff: 0.0144 | DP Ratio: 0.8280 | EO Diff: 0.0000 | EOdds Diff: 0.0104
+
+
+// Comperasion
+- Constats initiaux : Le modèle Random Forest est globalement équitable (DP Ratio = 0.84),
+tandis que la Régression Logistique présente un biais notable envers les hommes (DP Ratio = 0.72,
+presque deux fois plus d’hommes solvables refusés à tort).
+
+- Effet de la suppression de: SEX Retirer la variable sensible améliore la parité
+(DP Ratio remonte à 0.83), mais ne supprime pas totalement les écarts à cause des
+variables proxy (statut marital, crédit accordé) et dégrade légèrement le score F1.
+
+
+
+
