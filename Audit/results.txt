@@ -42,5 +42,48 @@ presque deux fois plus d’hommes solvables refusés à tort).
 variables proxy (statut marital, crédit accordé) et dégrade légèrement le score F1.
 
 
+// Result Apres la technique de Oversampling
+=== Métriques par groupe (Random Forest + Oversampling) ===
+Hommes -> Acc: 0.7840 | F1: 0.5000 | FPR: 0.1113 | FNR: 0.5488
+Femmes -> Acc: 0.8073 | F1: 0.4986 | FPR: 0.1005 | FNR: 0.5416
+=== Métriques d'équité ===
+DP Diff: 0.0174 | DP Ratio: 0.9099 | EO Diff: 0.0072 | EOdds Diff: 0.0108
+
+=== Métriques par groupe (Régression Logistique + Oversampling) ===
+Hommes -> Acc: 0.6715 | F1: 0.4751 | FPR: 0.3126 | FNR: 0.3791
+Femmes -> Acc: 0.6638 | F1: 0.4461 | FPR: 0.3319 | FNR: 0.3522
+=== Métriques d'équité ===
+DP Diff: 0.0115 | DP Ratio: 0.9711 | EO Diff: 0.0269 | EOdds Diff: 0.0269
+
+// Conclusion Apres Oversampling
+- Random Forest : c'est une bonne amélioration.
+Le DP Ratio monte à 0.91, donc le modèle est plus équitable.
+Le F1 monte à 0.50 pour les deux groupes, et ils sont presque identiques (0.500 contre 0.499).
+Le modèle rate moins de vrais défauts : le FNR passe de ~65 % à ~55 %.
+Le prix à payer est modeste : plus de clients solvables refusés à tort (FPR de ~5-6 % à ~10-11 %) et une accuracy qui baisse d'environ 1 à 2 points.
+
+- Régression Logistique : l'équité est très bonne, mais le modèle est devenu mauvais en pratique.
+Le DP Ratio passe de 0.72 à 0.97, ce qui est excellent sur le papier.
+Mais le FPR explose : de 2-4 % à 31-33 %. Presque 1 client solvable sur 3 est refusé à tort, et l'accuracy tombe à ~67 %.
+Le modèle détecte beaucoup plus de défauts (FNR de ~75 % à ~36 %), mais en refusant énormément de bons clients.
+Le bon DP Ratio est en partie trompeur : quand le modèle dit « défaut » très souvent aux deux groupes, les taux se ressemblent forcément.
+L'Equal Opportunity Difference ne s'améliore presque pas (0.030 → 0.027), et la différence de FPR s'est inversée : maintenant ce sont les femmes qui sont un peu plus refusées à tort (0.332 contre 0.313).
+
+- Pourquoi cet effet fort ? Ton oversampling équilibre les 4 groupes (sexe × cible). Donc les défauts 
+passent à environ 50 % dans le Train, alors qu'ils sont minoritaires dans le Test. 
+Le modèle apprend que « défaut » est très fréquent, donc il prédit « défaut » plus souvent.
+Tu corriges donc à la fois le déséquilibre entre les sexes et le déséquilibre entre les classes. L'effet est surtout visible sur la régression logistique, qui est plus sensible à ça.
+
+- Petite correction pour ta conclusion précédente : tu écris que retirer SEX « dégrade légèrement le F1 ».
+C'est vrai seulement pour la régression logistique chez les hommes
+(0.376 → 0.352). Pour le Random Forest, le F1 monte un peu (0.450 → 0.465 chez les hommes).
+
+- Conclusion de l'Expérience 3 (Oversampling)
+* Random Forest : l'oversampling améliore l'équité (DP Ratio 0.84 → 0.91) et la détection des défauts (F1 ≈ 0.50 pour les deux sexes, FNR ≈ 55 % contre 65 % avant), avec un coût faible (accuracy −1 à −2 points, FPR environ 10 %).
+* Régression Logistique : la parité devient presque parfaite (DP Ratio 0.72 → 0.97), mais au prix d'une
+forte dégradation : environ 1 client solvable sur 3 est refusé à tort (FPR ≈ 32 %) et l'accuracy tombe
+à ~67 %. Cette parité vient surtout du fait que le modèle prédit « défaut » beaucoup
+plus souvent pour tout le monde.
+* Bilan : le meilleur compromis entre équité et performance est le Random Forest avec oversampling. Le fait que le biais ne disparaisse pas complètement montre qu'il faut regarder l'équité et la performance ensemble, et pas seulement le DP Ratio.
 
 
