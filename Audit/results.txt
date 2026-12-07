@@ -87,3 +87,39 @@ plus souvent pour tout le monde.
 * Bilan : le meilleur compromis entre équité et performance est le Random Forest avec oversampling. Le fait que le biais ne disparaisse pas complètement montre qu'il faut regarder l'équité et la performance ensemble, et pas seulement le DP Ratio.
 
 
+
+// Result of two models after Reweighting
+# 1. Calcul des poids
+df_w = pd.DataFrame({"sexe": X_train["X2"].values, "y": y_train})
+n = len(df_w)
+
+p_sexe  = df_w["sexe"].value_counts(normalize=True)          # P(sexe)
+p_y     = df_w["y"].value_counts(normalize=True)             # P(cible)
+p_joint = df_w.groupby(["sexe", "y"]).size() / n             # P(sexe, cible)
+
+df_w["poids"] = [p_sexe[s] * p_y[y] / p_joint[(s, y)]
+                 for s, y in zip(df_w["sexe"], df_w["y"])]
+sample_weight = df_w["poids"].values
+
+# Pour voir les poids des 4 groupes (à mettre dans ton rapport)
+print(df_w.groupby(["sexe", "y"])["poids"].first())
+
+# 2. Entraîner avec les poids
+lr_rw = LogisticRegression(random_state=42, max_iter=1000)
+lr_rw.fit(X_train_ready, y_train, sample_weight=sample_weight)
+
+rf_rw = RandomForestClassifier(random_state=42)
+rf_rw.fit(X_train_ready, y_train, sample_weight=sample_weight)
+
+# 3. Évaluer sur le Test original
+audit_equite(rf_rw, "Random Forest + Reweighting")
+audit_equite(lr_rw, "Régression Logistique + Reweighting")
+
+// Conclusion of Reweighting
+Le Reweighting améliore nettement la parité entre hommes et femmes
+(DP Ratio : 0.84 → 0.95 pour le Random Forest, 0.72 → 0.94 pour la Régression Logistique)
+sans perdre d'accuracy. En revanche, il ne règle pas la faible détection des défauts de la
+Régression Logistique, et il dégrade l'Equal Opportunity du Random Forest (0.003 → 0.045).
+
+
+
